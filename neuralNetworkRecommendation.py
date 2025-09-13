@@ -5,6 +5,7 @@ import sklearn
 import torch
 import numpy as np
 import math
+import copy
 
 import torch.nn as nn
 import torch.optim as optim
@@ -19,13 +20,13 @@ class RatingPredictionNN(nn.Module):
         self.userEmbeding = nn.Embedding(userAmount, embeddingVectorSize)
         self.movieEmbeding = nn.Embedding(movieAmount, embeddingVectorSize)
 
-        self.fc1 = nn.Linear(embeddingVectorSize*2, 32)  # Input layer
+        self.fc1 = nn.Linear(embeddingVectorSize*2, 128)  # Input layer
         self.relu = nn.ReLU()
-        self.fc2 = nn.Linear(32, 16)     # Hidden layer
+        self.fc2 = nn.Linear(128, 64)     # Hidden layer
         self.relu = nn.ReLU()
-        self.fc3 = nn.Linear(16, 1)     # Hidden layer
-        # self.relu = nn.ReLU()
-        # self.fc4 = nn.Linear(32, 1)     # Hidden layer
+        self.fc3 = nn.Linear(64, 32)     # Hidden layer
+        self.relu = nn.ReLU()
+        self.fc4 = nn.Linear(32, 1)     # Hidden layer
 
 
     def forward(self, x):
@@ -39,27 +40,25 @@ class RatingPredictionNN(nn.Module):
         x = self.fc2(x)
         x = self.relu(x)
         x = self.fc3(x)
-        # x = self.relu(x)
-        # x = self.fc4(x)
+        x = self.relu(x)
+        x = self.fc4(x)
         return x
 
 # class used for early stopping
 class EarlyStopping:
-    def __init__(self, patience=5, min_delta=0):
-        """
-        patience: number of epochs to wait for improvement before stopping
-        min_delta: minimum change in the monitored metric to count as improvement
-        """
+    def __init__(self, patience=10, min_delta=0):
         self.patience = patience
         self.min_delta = min_delta
-        self.best_loss = np.inf
+        self.best_metric = np.inf
         self.counter = 0
         self.early_stop = False
+        self.best_state = None
 
-    def __call__(self, val_loss):
-        if self.best_loss - val_loss > self.min_delta:
-            self.best_loss = val_loss
+    def __call__(self, val_metric, model):
+        if self.best_metric - val_metric > self.min_delta:
+            self.best_metric = val_metric
             self.counter = 0
+            self.best_state = copy.deepcopy(model.state_dict())
         else:
             self.counter += 1
             if self.counter >= self.patience:
@@ -84,7 +83,7 @@ def recommendNN(dataSet):
         X, y, test_size=0.2, random_state=42
     )
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.25, random_state=42
+        X_train, y_train, test_size=0.25, random_state=42
     )
 
     # Convert the data into the right format
@@ -111,7 +110,7 @@ def recommendNN(dataSet):
 
     # Training loop
     n_epochs = 1000
-    early_stopping = EarlyStopping(patience=5, min_delta=0.0001)
+    early_stopping = EarlyStopping(patience=10, min_delta=0.0001)
     for epoch in range(n_epochs):
         model.train()
         for xb, yb in loaderTrain:
@@ -136,13 +135,15 @@ def recommendNN(dataSet):
         print(f"Epoch {epoch+1}, Validation RMSE: {val_rmse:.4f}")
 
         # Check early stopping
-        early_stopping(val_rmse)
+        early_stopping(val_rmse, model)
         if early_stopping.early_stop:
             print(f"Early stopping triggered at epoch {epoch+1}")
             break
 
-    # Test the model
+    if early_stopping.best_state is not None:
+        model.load_state_dict(early_stopping.best_state)
 
+    # Test the model
     model.eval()  # set model to evaluation mode
     rmse_sum = 0
     n_samples = 0

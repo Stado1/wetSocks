@@ -22,7 +22,7 @@ print("amount of movies:")
 print(movies.shape[0])
 print("amount of ratings:")
 print(ratings.shape[0])
-#print("amount of tags:")
+print("amount of tags:")
 #print(tags.shape[0])
 
 # check if data has duplicates
