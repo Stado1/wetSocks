@@ -32,7 +32,7 @@ Different values for embedding vector size and different neural network configur
 - The Adam optimizer was used with a learning rate of 0.001.
 - For the loss function mean squared error was used but for validation RMSE was used.
 - A batch size of 256 was used.
-- Early stopping was used to prevent overfitting.
+- Early stopping was used to prevent overfitting, with a patience of 10 epochs.
 
 
 ## Results
@@ -40,33 +40,33 @@ The Results for neural networks with an embedding vector size of 32 are:
 
 | Hidden Layer Structure (nodes per layer) | RMSE   |
 |------------------------------------------|--------|
-| 32                                       | 0.8889 |
-| 64                                       | **0.8818** |
-| 128                                      | 0.8854 |
-| 32-16                                    | 0.8941 |
-| 64-32                                    | 0.8967 |
-| 128-64                                   | 0.8936 |
-| 64-32-16                                 | 0.8911 |
-| 128-64-32                                | 0.8831 |
+| 32                                       | 0.8994 |
+| 64                                       | 0.8892 |
+| 128                                      | 0.8883 |
+| 32-16                                    | 0.8958 |
+| 64-32                                    | 0.8894 |
+| 128-64                                   | 0.8910 |
+| 64-32-16                                 | 0.8866 |
+| 128-64-32                                | 0.8851 |
 
 
 The Results for neural networks with an embedding vector size of 64 are:
 
 | Hidden Layer Structure (nodes per layer) | RMSE   |
 |------------------------------------------|--------|
-| 32                                       | 0.8949 |
-| 64                                       | 0.8959 |
-| 128                                      | 0.9010 |
-| 32-16                                    | 0.8963 |
-| 64-32                                    | 0.8974 |
-| 128-64                                   | 0.9075 |
-| 64-32-16                                 | 0.8975 |
-| 128-64-32                                | 0.9164 |
+| 32                                       | 0.8983 |
+| 64                                       | 0.9011 |
+| 128                                      | 0.8945 |
+| 32-16                                    | 0.9033 |
+| 64-32                                    | 0.8980 |
+| 128-64                                   | 0.8915 |
+| 64-32-16                                 | 0.9002 |
+| 128-64-32                                | 0.8962 |
 
 ## Discussion and Future Research
 The tables show that there is not a lot of variation between the different neural networks and the embedding vector size. This is probably because a simple neural network is good enough to find all the connections between users and their tastes in movies. A more complex neural network would just find patterns in noise, which is why a smaller embedding vector with a simpler neural network performs slightly better.
 
 This dataset has an average rating of 3.53 and a standard deviation of 1.12. By always only guessing the average rating, the RMSE would be 1.12. So each neural network outperforms just guessing. 
 
-A possible way to improve the system is to feed more data into the neural network, information like movie genres and movie tags can be useful for making predictions.
+A possible way to improve the system is to feed more data into the neural network, information like movie genres and movie tags can be useful for making predictions. Also bigger neural networks with dropout could be used to improve performance.
 
